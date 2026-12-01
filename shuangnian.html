@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>我的攝影視界｜策展式一頁網站</title>
+  <link rel="stylesheet" href="https://www.w3schools.com/w3css/6/w3.css">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      /* 換成你的背景圖片網址 */
+      background-image: url('https://lh3.googleusercontent.com/pw/AP1GczNn_n-oDK11XDsXe1MlVSaxeEk6Xnv0Ae7ud0wJVSJuyo70ySFmov8vGNdZk8_uRKBaOvoC9i8rQFWm3p5WO8-oKfnoGgIX-0BEDJbaIabjvN-vKrgcdP5YgnF3xJe2i2GvTQpfYUeaX_RxArXHiyUHdA=w379-h527-s-no-gm?authuser=0');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+    }
+
+    /* 背景微暗遮罩，讓主副標題與照片更有質感 */
+    .page-overlay {
+      min-height: 100vh;
+      background: rgba(15, 18, 22, 0.58);
+      padding: 56px 24px 80px;
+      overflow-x: hidden; /* 避免大字體超出螢幕產生橫向捲軸 */
+    }
+
+    .content-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    /* 主標題與副標題 */
+    .hero-header {
+      text-align: center;
+      color: #ffffff;
+      padding: 44px 24px;
+      margin-bottom: 72px;
+      background: rgba(0, 0, 0, 0.38);
+      border-radius: 12px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-header h1 {
+      margin: 0 0 12px;
+      font-size: 2.6rem;
+      letter-spacing: 3px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .hero-header p {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #eaeaea;
+      letter-spacing: 1px;
+    }
+
+    /* 垂直單欄＋左右交錯容器 */
+    .staggered-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: 80px;
+    }
+
+    /* 照片外框：設定 relative 作為文字定位基準，並拿掉白底 */
+    .photo-card {
+      position: relative;
+      width: 65%;
+      background: transparent;
+      transition: transform 0.3s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-5px);
+    }
+
+    /* 奇數張靠左、偶數張靠右 */
+    .photo-card:nth-child(odd) {
+      align-self: flex-start;
+    }
+
+    .photo-card:nth-child(even) {
+      align-self: flex-end;
+    }
+
+    /* 圖片本體：z-index 設為 2，蓋在文字上方 */
+    .photo-card img {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    /* 兩字大標題標註：z-index 設為 1，自然被圖片遮住一小部分 */
+    .side-tag {
+      position: absolute;
+      z-index: 1;
+      bottom: 0;
+      transform: none;
+      font-size: 8rem; /* 大字體，可依需求調成 4.5rem ~ 7rem */
+      font-weight: 900; /* 最粗體 */
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 6px;
+      line-height: 1.1;
+      user-select: none;
+      pointer-events: none;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    /* 圖片靠左（奇數）時，文字放右側，並往左伸進圖片底下 32px */
+    .photo-card:nth-child(odd) .side-tag {
+      left: calc(100% - 16px);
+    }
+
+    /* 圖片靠右（偶數）時，文字放左側，並往右伸進圖片底下 32px */
+    .photo-card:nth-child(even) .side-tag {
+      right: calc(100% - 16px);
+    }
+
+    /* 手機版螢幕較窄時的自適應調整 */
+    @media (max-width: 700px) {
+      .photo-card {
+        width: 85%;
+      }
+      .side-tag {
+        font-size: 3.2rem;
+        top: auto;
+        bottom: -22px;
+        transform: none;
+      }
+      .photo-card:nth-child(odd) .side-tag {
+        left: auto;
+        right: 8px;
+      }
+      .photo-card:nth-child(even) .side-tag {
+        right: auto;
+        left: 8px;
+      }
+      .staggered-gallery {
+        gap: 60px;
+      }
+    }
+     /* 確保外層遮罩有相對定位，讓小圖可以依整頁高度自由擺放 */
+.page-overlay {
+  position: relative;
+}
+
+/* 裝飾小圖的共同樣式 */
+.deco-pic {
+  position: absolute;
+  z-index: 0; /* 放在主照片(z-index: 2)與大字(z-index: 1)的後方，不遮擋主體 */
+  width: 250px; /* 小圖片寬度，可自行調整 */
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  opacity: 0.78; /* 微微透明更有融合感，想完全清晰可改成 1 */
+  pointer-events: none; /* 滑鼠穿透，不影響操作 */
+}
+
+/* 個別指定每張小圖的位置與傾斜角度（可隨意增減或改數字） */
+.deco-1 {
+  top: 220px;
+  left: 4%;
+  transform: rotate(-8deg);
+}
+
+.deco-2 {
+  top: 520px;
+  right: 5%;
+  width: 170px;
+  transform: rotate(10deg);
+}
+
+.deco-3 {
+  top: 980px;
+  left: 6%;
+  width: 140px;
+  transform: rotate(6deg);
+}
+
+.deco-4 {
+  top: 1450px;
+  right: 4%;
+  width: 160px;
+  transform: rotate(-11deg);
+}
+
+.deco-5 {
+  top: 1900px;
+  left: 4%;
+  width: 160px;
+  transform: rotate(7deg);
+}
+
+/* 手機版螢幕較窄時自動隱藏裝飾小圖，保持畫面乾淨 */
+@media (max-width: 900px) {
+  .deco-pic {
+    display: none;
+  }
+}
+
+.finale-photo {
+  align-self: center; /* 覆蓋前面奇偶數的左右對齊，強制水平置中 */
+  width: 100%; /* 放大寬度，比前面的 62%～65% 更具份量感 */
+  max-width: 960px;
+  margin-top: 24px;
+}
+
+.finale-photo img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+}
+  </style>
+</head>
+<body>
+
+  <div class="page-overlay"> 
+
+ 
+  <img src="https://lh3.googleusercontent.com/pw/AP1GczPj5SWQkPOYNwCNApvsC2-fGL9F2zQpzA4KvHEtLHOh7zFdFKpU6rTn7uVJEdcdD_Ev92btmn08pxkWZb5xqP8TQp-RFSsNl22FJHjXhRdakdwnxlqALKQmC70ApDUcJTCO3bltUkj_niq8UC-dLPPsOQ=w1215-h911-s-no-gm?authuser=0" class="deco-pic deco-1" alt="">
+  <img src="https://lh3.googleusercontent.com/pw/AP1GczM7RxtkzYa35Y3roUHyIyXPX5U1p8-cSetIo-AVOgXb9XRvP7D4mcEM7TruhP5c2tJAIdlvF4qYtU45rGgkHLbTz0_nhklhyHB9vbVugO2cdXsUPxeqQAQK2TSsmzZerqerBeNrlEBZ0Afu2UafgI1CkQ=w1215-h911-s-no-gm?authuser=0" class="deco-pic deco-2" alt="">
+  <img src="https://lh3.googleusercontent.com/pw/AP1GczOlGgsziQaIVmElst6Xct5WQ5RtFmsaYVKpTv09XUQ_YOFw2zDEeACIDWbXrnqBQ5wjozP8qX6w9AVrWlRumnZ2INIB8viO3K9QLugb6PuqPt6thMrVYyOhhq3SalYXxEodBOgTQ587by1airgJBsci2w=w1215-h911-s-no-gm?authuser=0" class="deco-pic deco-3" alt="">
+  <img src="https://lh3.googleusercontent.com/pw/AP1GczOZVKV_0wXOUX8LOkrq4q8ImwCnEBKKnl-ytrjKIoLsuu-0rrbpZa2eS6ahFnb_ltORZ_DcbtaNqfdZq02kXBVBU7_lOYPNJqPoZfSpiDjprUqm1eyQAJ9WrE13TQlOrGg3dstgexB5xlAcazn80c_nnQ=w1215-h911-s-no-gm?authuser=0" class="deco-pic deco-4" alt="">
+  <img src="https://lh3.googleusercontent.com/pw/AP1GczN4uCRMQpl8t0mcpEQQgwDICWROsH6xJLW7c5JZy4lQuNF1BSLKn4EumTmqIOBlsOPd_Vj__donEtO9ZzL45XMWi7Iwt75yCGky3Q0meWMLkBGdUw7MeFMXfr_nDQbJVxuQbExzYcDwDbhofx4Jo0klpw=w1215-h911-s-no-gm?authuser=0" class="deco-pic deco-5" alt="">
+
+
+    <div class="content-wrapper">
+
+      <!-- 主標題與副標題 -->
+      <header class="hero-header">
+        <h1>台南雙年展</h1>
+        <p>4B2K0913莊秀太-台南雙年展的攝影集(加分一分)</p>
+      </header>
+
+      <!-- 一張一張往下排，自動左右錯開 -->
+      <section class="staggered-gallery">
+
+        <!-- 第 1 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczNtN8G4eVRzg-AR5bHU_cJ4SPO08VeUAcslS_F1pI3co1mXWb6I0IcEBm24OGznyfX57tpmMjsV4YgBa3szVFboupOaf-9GLqbRh_1fu8Bvh7nh-0zRgPC6KqtyII_OXzxe-Pk70cEsRMFcKtS7dhnmUA=w1215-h911-s-no-gm?authuser=0" alt="照片 1">
+          <span class="side-tag">日常五金<br>的<br>藝術結構
+</span>
+          <div class="photo-caption">
+          </div>
+        </div>
+
+        <!-- 第 2 張（自動靠右） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczN_89OPf09HnSZFXQJWlANuqAasAZiwr7Hq33EIJrcdgqh6EL40Smly1N9jKizUwGjIT088QwYLmmV4a3BpyWIWvls6q3nrsHGciGB79xmBCs_2C1JuyGKdsCT0ccJUb3Astp6Xb2-gamFQeNFEAg9ojw=w1215-h911-s-no-gm?authuser=0" alt="照片 2">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+        <!-- 第 3 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczOp8F6pvn2u0OQusWU4UpyHJMODNFVngU0_baCMmNO48ftUcUKXDwLMlLuvDMElFhrbxkqxiI1dv_AGs055rVioK2fPqpdZGwR3msMxenSqOXXa09n5JD_cGiCOPTYmMRWU1em4LQ6vbgGruII9ANyonw=w1215-h911-s-no-gm?authuser=0" alt="照片 3">
+          <span class="side-tag">藝術之路<br>於<br>絲線串聯</span>
+          <div class="photo-caption">
+          </div>
+        </div>
+
+        <!-- 第 4 張（自動靠右） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczOp8F6pvn2u0OQusWU4UpyHJMODNFVngU0_baCMmNO48ftUcUKXDwLMlLuvDMElFhrbxkqxiI1dv_AGs055rVioK2fPqpdZGwR3msMxenSqOXXa09n5JD_cGiCOPTYmMRWU1em4LQ6vbgGruII9ANyonw=w1215-h911-s-no-gm?authuser=0" alt="照片 4">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+        <!-- 第 5 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczNcYqpe3SAtLwyaj9neqknQVKRMaCjZpyDNN50jsvPAOXIXWl6NMExCCAfRyQKvoKr4mrTKL7wgZWk3dnr_QvCN_35cKRyxb8fROHCkpcNLp1Pu2uk3K5TcMAXdqYhydi8ERqzXW-6Wa51wgwIdDowiLQ=w1215-h911-s-no-gm?authuser=0" alt="照片 5">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+        <!-- 第 6 張（自動靠右） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczNJ-SGOTklLkG22SkQMfqwR7jo2EZqfI4dGUKPwlqwxczWelyqrhghm2K0J8_cpFxOA3aIz2y3kBpVslInS-jzKLsnJH9tNxSpMkqmMW6-SiyFiBt-lXmXVjmwP13EJALbv-EGMBypdT7pN4ZlQoRwvyA=w1215-h911-s-no-gm?authuser=0" alt="照片 6">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+       <!-- 第 7 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczPQHlm3BzQh55n5teyRsrcIt8R_EuoE-JfvAekj3_QksehgZQ-JzAy_Jre3lELiZvs_bggaBX7pEJOaIRnGeB79-8vPGZ46GEXMSJMLR1Wfto6fKnlQVBXtRZz2twk0Yg1Xdk9BPZu_C92-gMUei_MpCw=w1215-h911-s-no-gm?authuser=0" alt="照片 7">
+          <span class="side-tag">歷史古蹟<br>讓他<br>生動起來</span>
+          <div class="photo-caption">
+          </div>
+        </div>
+
+       <!-- 第 8 張（自動靠右） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczMsWV7EcOkmhZocyc9TK6rOD_4VEI-J2qgpdw5-be6mTW44ANoGOhHWZ2jLaN1ExrdUoykqWWVIKxV-iZ3CXn8MAnIIVHpynVv42u0O7sB2XnsGUuaGS-eMHmVw9Nf1P-bBa3Haa2DDDw_lQVfNoewSew=w1215-h911-s-no-gm?authuser=0" alt="照片 8">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+       <!-- 第 9 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczO8nIOod6nQYjmmodMExTw-pzD4OtoKJCwYY_Eri3RheudLmmk7wVLCgb1UvM0pzqX2AQYj6nJv_bWBTKGoeiOi0ITtSliP5C_LjLKA0lL4TY3BHP0LwOy9aeeQHLRWtKuA6DpkGGZew7PTQ-1SU28U8A=w1215-h911-s-no-gm?authuser=0" alt="照片 9">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+       <!-- 第 10 張（自動靠右） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczPc1agM5nyvHWx5agQCMBwrpvA_4owUrfqhTHA7aznkae20r1VVEVcKEuuwHatKfDCHNFU_wi9kKC7a1pHaWNd4pshXhBA0oUXOFj8c7mMFvXewIklUidJEAE23_bVVLOGmGYyZXrwo57S1gbg-2IiZHg=w1215-h911-s-no-gm?authuser=0" alt="照片 10">
+          <div class="photo-caption">
+          </div>
+        </div>
+
+      <!-- 第 11 張（自動靠左） -->
+        <div class="photo-card">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczOmIeadHEgYcKcrd2wPmpdd2BTIm7kNkpmcWCt5sqSyK0gHkVmh-2WFfcZqjpl0pRs6soVdDKn92vYMaikLyixLLZNOk2N7DMuPHXiN8FkzbWT_UxYSLxqv7lRVJUeZlqAXLLjOW12rC0mj7qNHWBPvzQ=w1215-h911-s-no-gm?authuser=0" alt="照片 11">
+          <div class="photo-caption">
+          </div>
+        </div>
+      
+      <div class="finale-photo">
+          <img src="https://lh3.googleusercontent.com/pw/AP1GczOWHXDitxGzrY8iosgw8t8j763aVeDKZ3nggfIu7Y6E2qz5AkvxjacMw_rqmcqgLZdX05lbKduwe3bP-No-lN3i3nwy9jIAdX432sif7XKGe5LSukZPCCNSfEihorO7WqCtPioAdMKyq2dQH7jtSFZqkA=w1215-h911-s-no-gm?authuser=0" alt="結尾壓軸照片">
+        </div>
+
+      </section>
+
+
+      </section>
+
+    </div>
+  </div>
+
+</body>
+</html>
